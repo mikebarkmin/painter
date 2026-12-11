@@ -15,10 +15,28 @@ working around it here. Then run `tools/use-local-scratch.sh` to use the change.
 
 - `tools/preview.sh <folder> [wave] [full]` plays 30 s of a wave headless (scripted walking and
   aiming) and saves the floor every 10 s as PNG, with coverage numbers. The UI layer is not in
-  these pictures.
+  these pictures. `PAINTER=muralist tools/preview.sh ...` plays as another painter; use it to
+  check that every painter can reach the wave 1 goal (25% in 42 s) after a balance change.
 - `tools/xplay.sh start [--debug] [--wave N]` runs the real game on a virtual X display (:99).
   Drive it with `DISPLAY=:99 xdotool ...`, take a screenshot with `tools/xplay.sh shot <file>`,
   end with `tools/xplay.sh stop`. Saves go to /tmp/painter-saves, never to the real gallery.
+
+## How things look
+
+- Characters are animated in code, not with frames: `arena/Body` follows a logic sprite without a
+  costume and adds the hop, squash, lean, shadow, spawn pop, hit squish and white flash
+  (`*_white.png`, made by build_assets.py) and the death pop. New characters only need one
+  front-facing picture.
+- UI pieces are drawn by build_assets.py in the art's style (thick #2a2233 outline, flat fill,
+  hard shadow): `card`, `panel`, buttons, `track`/`pill` meters. HUD icons come from Codex
+  (`art/CODEX_CHARS_BRIEF.md`).
+- Sharp on big screens: the library draws the world at the window's resolution. Sprites and UI
+  pieces are built at four times their size as `name@4x.png` (the library shows them at their
+  logical size; sizes, nine-slice insets and rotation centres stay logical). Always go through
+  `Art` for paths. Backdrops are stretched, so they are just built at 1920×1080. The floor's pens
+  keep 2 pixels per stage pixel (`Window.usePenResolution(2)` in `Main`).
+- Test sharpness at 1920×1200: a separate `Xvfb :98 -screen 0 1920x1200x24`, the game on it,
+  F11, then `import -window root`.
 
 ## Rules of thumb
 

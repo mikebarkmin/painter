@@ -22,7 +22,17 @@ released yet: `Pen.setErasing`, `Pixels.save`, `RotationStyle.ALL_AROUND_UPRIGHT
 `~/Sources/openpatch/scratch-for-java`).
 
 Debug: `-Dexec.args="--debug"` (F2 ends the wave, F3 paints the whole floor),
-`-Dexec.args="--debug --wave 5"` starts a run at wave 5.
+`-Dexec.args="--debug --wave 5 --painter muralist"` starts a run at wave 5 with the Muralist.
+
+## Painters
+
+| Painter | Starts with | Quirk |
+|---|---|---|
+| The Dabbler | spray can | +15% paint drops |
+| The Muralist | roller | rollers +40% and wider, +8 health, 10% slower |
+| The Pointillist | spray can and pipette | every splash scatters 3 dots, pipettes +40%, -25% splash |
+| The Purist | fine brush | the shop sells only their colour, colour bonuses doubled, -4 health |
+| The Sprayer | spray can | spray cans +40%, +20% speed, -4 health |
 
 ## Controls
 

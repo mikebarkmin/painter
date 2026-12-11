@@ -273,6 +273,22 @@ public final class PaintGrid {
     return (double) n / this.cells.length;
   }
 
+  /**
+   * The share of the floor each cell value holds, in one pass: index 0 is bare floor, 1 to 7 the
+   * player's colours by mask ({@link Paint#mask}), 8 the rivals' paint.
+   */
+  public double[] shares() {
+    int[] n = new int[9];
+    for (byte v : this.cells) {
+      n[v]++;
+    }
+    double[] s = new double[9];
+    for (int i = 0; i < 9; i++) {
+      s[i] = (double) n[i] / this.cells.length;
+    }
+    return s;
+  }
+
   /** The share of cells holding exactly {@code paint}. */
   public double shareExact(Paint paint) {
     int n = 0;

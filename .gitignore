@@ -3,3 +3,7 @@ target/
 /saves/
 art/rejected/
 art/archive/
+.project
+.classpath
+.settings/
+.factorypath

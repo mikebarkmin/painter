@@ -23,7 +23,8 @@ public final class ToolMount extends Sprite {
   private final int slot, slots;
   private double cooldown;
   private double aim; // degrees, counterclockwise from right
-  private double kick;
+  private double kick, pulse;
+  private final double size;
   private double fx, fy; // where the tool floats, before bobbing and kick
   private boolean placed;
 
@@ -34,7 +35,8 @@ public final class ToolMount extends Sprite {
     this.slots = slots;
     this.addCostume(tool.type().id(), Art.tool(tool.type().id()));
     this.setTint(Look.lighter(Look.of(tool.color()), 0.25));
-    this.setSize(56 + 8 * tool.tier());
+    this.size = 56 + 8 * tool.tier();
+    this.setSize(this.size);
     this.disableHitbox();
     this.setRotationStyle(RotationStyle.ALL_AROUND_UPRIGHT);
     this.cooldown = 0.15 * slot;
@@ -71,6 +73,8 @@ public final class ToolMount extends Sprite {
 
     double bob = Math.sin(this.arena.time() * 4 + this.slot * 1.7) * 2.5;
     this.kick *= 0.8;
+    this.pulse *= 0.8;
+    this.setSize(this.size * (1 + 0.22 * this.pulse));
     this.setPosition(this.fx - Math.cos(rad) * this.kick, this.fy + bob - Math.sin(rad) * this.kick);
     this.setDirection(90 - this.aim);
 
@@ -81,6 +85,7 @@ public final class ToolMount extends Sprite {
     this.cooldown -= 1.0 / 60;
     if (this.cooldown <= 0) {
       this.fire();
+      this.pulse = 1;
       this.cooldown += this.tool.cooldown(this.arena.getRun().stats(), p.isStandingStill());
     }
   }

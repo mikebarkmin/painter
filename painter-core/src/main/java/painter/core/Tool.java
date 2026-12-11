@@ -28,16 +28,18 @@ public record Tool(ToolType type, Paint color, int tier) {
 
   public double damage(Stats s, double colorBonus) {
     double red = this.color == Paint.RED ? 1.25 + colorBonus : 1;
-    return this.type.damage * (1 + 0.6 * (this.tier - 1)) * s.damage * red;
+    return this.type.damage * (1 + 0.6 * (this.tier - 1)) * s.damage * red * s.boost(this.type);
   }
 
   public double splash(Stats s, double colorBonus) {
     double yellow = this.color == Paint.YELLOW ? 1.2 + colorBonus : 1;
-    return this.type.splash * (1 + 0.15 * (this.tier - 1)) * s.area * yellow;
+    // a favourite roller rolls wider: its strength is its trail
+    double trail = this.type.pattern == ToolType.Pattern.TRAIL ? s.boost(this.type) : 1;
+    return this.type.splash * (1 + 0.15 * (this.tier - 1)) * s.area * yellow * trail;
   }
 
   public double cooldown(Stats s, boolean standingStill) {
-    double rate = s.fireRate * (standingStill ? s.stillFireRate : 1);
+    double rate = s.fireRate * (standingStill ? s.stillFireRate : 1) * Math.sqrt(s.boost(this.type));
     return this.type.cooldown * (1 - 0.1 * (this.tier - 1)) / rate;
   }
 

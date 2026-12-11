@@ -14,6 +14,7 @@ public final class Run {
   private final List<Tool> tools = new ArrayList<>();
   private final List<ItemType> items = new ArrayList<>();
   private final Shop shop = new Shop();
+  private final CharacterType character;
   private int wave = 1;
   private int money;
   private double health;
@@ -21,12 +22,27 @@ public final class Run {
   private WaveSpec current;
 
   public Run(long seed, Paint startColor) {
+    this(seed, CharacterType.DABBLER, startColor);
+  }
+
+  public Run(long seed, CharacterType character, Paint startColor) {
     this.seed = seed;
     this.rnd = new Random(seed);
-    this.tools.add(new Tool(ToolType.SPRAY, startColor, 1));
+    this.character = character;
+    this.tools.add(new Tool(character.startTool, startColor, 1));
+    if (character.secondTool != null) {
+      this.tools.add(new Tool(character.secondTool, startColor, 1));
+    }
+    if (character.onlyOneColour()) {
+      this.shop.sellOnly(startColor);
+    }
     this.recompute();
     this.health = this.stats.maxHealth;
     this.current = WavePlan.wave(1, this.rnd);
+  }
+
+  public CharacterType character() {
+    return this.character;
   }
 
   public long seed() {
@@ -124,7 +140,8 @@ public final class Run {
   /** Extra strength from carrying several tools of one colour: 2, 4 and 6 tools. */
   public double colorBonus(Paint primary) {
     long n = this.tools.stream().filter(t -> t.color() == primary).count();
-    return n >= 6 ? 0.4 : n >= 4 ? 0.25 : n >= 2 ? 0.1 : 0;
+    double bonus = n >= 6 ? 0.4 : n >= 4 ? 0.25 : n >= 2 ? 0.1 : 0;
+    return this.character.onlyOneColour() ? 2 * bonus : bonus;
   }
 
   /** The colour most of the tools carry, for the painter's footprints. */
@@ -143,6 +160,7 @@ public final class Run {
 
   private void recompute() {
     Stats s = new Stats();
+    this.character.apply(s);
     for (ItemType item : this.items) {
       item.apply(s);
     }

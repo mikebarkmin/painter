@@ -11,7 +11,16 @@ public class Bar extends Sprite {
   private double left, width, height;
 
   public Bar(double left, double y, double width, double height, Color color) {
-    this.addCostume("white", Art.ui("white"));
+    this(left, y, width, height, color, "white", 0);
+  }
+
+  /** A bar with rounded ends: a picture whose ends of {@code slice} pixels keep their shape. */
+  public Bar(double left, double y, double width, double height, Color color, String look, int slice) {
+    this.addCostume(look, Art.ui(look));
+    if (slice > 0) {
+      this.setNineSlice(slice, slice, slice, slice);
+      this.setSize(100 * height / 24);
+    }
     this.disableHitbox();
     this.setLayer(Layer.UI);
     this.setTint(color);

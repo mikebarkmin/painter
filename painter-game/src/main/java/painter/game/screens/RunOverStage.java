@@ -30,7 +30,7 @@ public final class RunOverStage extends ScreenStage {
       new FramedPainting(this, paintings.get(i), x, y, w, h);
     }
     this.add(new Button("New run", -120, -235, 200, 48, () -> Window.getInstance().transitionToStage(
-        new TitleStage(), 0.4)));
+        new CharacterStage(), 0.4)));
     this.add(new Button("Gallery", 120, -235, 200, 48, "button_blue", () -> Window.getInstance()
         .transitionToStage(new GalleryStage(), 0.4)));
     Session.run = null;

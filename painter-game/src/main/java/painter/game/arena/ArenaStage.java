@@ -21,6 +21,7 @@ import painter.core.WaveResult;
 import painter.core.WaveSpec;
 import painter.game.Art;
 import painter.game.Gallery;
+import painter.game.Look;
 import painter.game.Session;
 import painter.game.Sfx;
 import painter.game.screens.WaveEndStage;
@@ -47,6 +48,9 @@ public final class ArenaStage extends Stage {
   private double time;
   private double collected;
   private boolean over;
+  private double shake;
+  private painter.game.ui.Label popup;
+  private double popupAge;
 
   public ArenaStage(Run run) {
     this.run = run;
@@ -63,6 +67,7 @@ public final class ArenaStage extends Stage {
     }
     this.painter = new PainterSprite(this);
     this.add(this.painter);
+    this.painter.placeBody();
     List<Tool> tools = run.tools();
     for (int i = 0; i < tools.size(); i++) {
       this.add(new ToolMount(this, tools.get(i), i, tools.size()));
@@ -119,6 +124,8 @@ public final class ArenaStage extends Stage {
     this.spawnEnemies(dt);
     this.paint.flush();
     this.hud.update();
+    this.updateShake();
+    this.updatePopup();
     if (this.time >= this.wave.duration()) {
       this.endWave();
     }
@@ -158,15 +165,65 @@ public final class ArenaStage extends Stage {
       int tries = 0;
       do {
         x = this.rnd.nextDouble() * 880 - 440;
-        y = this.rnd.nextDouble() * 430 - 240;
+        y = this.rnd.nextDouble() * 390 - 240;
       } while (Math.hypot(x - this.painter.getX(), y - this.painter.getY()) < 200 && ++tries < 20);
       this.add(new SpawnMarker(this, s.type(), x, y, this.wave.healthScale()));
+    }
+  }
+
+  /** The painted share just reached the goal: a cheer. */
+  void goalReached() {
+    this.shake(4);
+    this.burst(this.painter.getX(), this.painter.getY(), Look.GOLD, 14, 260);
+    if (this.popup == null) {
+      this.popup = new painter.game.ui.Label("Goal reached!", 0, 60, 44, Look.GOLD).heading();
+      this.add(this.popup);
+    }
+    this.popup.show();
+    this.popupAge = 0;
+  }
+
+  private void updatePopup() {
+    if (this.popup == null || !this.popup.isVisible()) {
+      return;
+    }
+    this.popupAge += 1.0 / 60;
+    // jumps in big, settles, floats up and goes
+    double a = this.popupAge;
+    this.popup.setTextSize(44 * (a < 0.15 ? 0.6 + a / 0.15 * 0.6 : Math.max(1, 1.2 - (a - 0.15) * 2)));
+    this.popup.setY(60 + Math.max(0, a - 1) * 60);
+    if (a > 1.8) {
+      this.popup.hide();
+    }
+  }
+
+  /** Shakes the view for a moment, by up to {@code amount} stage pixels. */
+  void shake(double amount) {
+    this.shake = Math.max(this.shake, amount);
+  }
+
+  private void updateShake() {
+    if (this.shake < 0.2) {
+      this.shake = 0;
+      this.getCamera().setPosition(0, 0);
+      return;
+    }
+    this.getCamera().setPosition((this.rnd.nextDouble() * 2 - 1) * this.shake,
+        (this.rnd.nextDouble() * 2 - 1) * this.shake);
+    this.shake *= 0.85;
+  }
+
+  /** A burst of paint droplets flying apart. */
+  void burst(double x, double y, org.openpatch.scratch.Color color, int count, double speed) {
+    for (int i = 0; i < count; i++) {
+      this.add(new Droplet(this, x, y, color, speed * (0.5 + this.rnd.nextDouble())));
     }
   }
 
   void spawn(Enemy enemy) {
     this.enemies.add(enemy);
     this.add(enemy);
+    enemy.placeBody();
     if (enemy.type() == EnemyType.GRID_MASTER) {
       this.boss = enemy;
       Sfx.play(this, "boss", 90);
@@ -177,6 +234,12 @@ public final class ArenaStage extends Stage {
     this.enemies.remove(enemy);
     Sfx.play(this, "poof", 55);
     enemy.dropLoot();
+    enemy.fall();
+    // a fallen cleaner turns into the painter's paint
+    double r = enemy.type() == EnemyType.GRID_MASTER ? 90 : 16 + 4 * enemy.type().drops;
+    this.grid.paint(enemy.getX(), enemy.getY() - 10, r, this.run.mainColor(), this.run.stats().dryTime);
+    this.burst(enemy.getX(), enemy.getY(), Look.of(this.run.mainColor()), 10, 160);
+    this.shake(enemy.type() == EnemyType.GRID_MASTER ? 14 : 3);
     enemy.remove();
   }
 
@@ -244,6 +307,7 @@ public final class ArenaStage extends Stage {
 
   private void finish(boolean fell) {
     this.over = true;
+    this.getCamera().setPosition(0, 0);
     for (Drop d : this.find(Drop.class)) {
       this.collect();
       d.remove();

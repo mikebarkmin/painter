@@ -38,7 +38,7 @@ public final class GalleryStage extends ScreenStage {
       this.buildOpen();
       return;
     }
-    this.add(new Label("Gallery", 0, 235, Look.TEXT_HUGE, Look.CANVAS).heading());
+
     if (this.paintings.isEmpty()) {
       this.add(new Label("No paintings yet. Every wave you finish hangs here.", 0, 40, Look.TEXT_BIG, Look.CANVAS));
     }
@@ -49,18 +49,21 @@ public final class GalleryStage extends ScreenStage {
       if (index >= this.paintings.size()) {
         break;
       }
-      double x = (i % 3 - 1) * 300, y = 105 - (i / 3) * 200;
+      // one column under each lamp of the wall
+      double[] lamps = {WaveEndStage.LAMP_LEFT, WaveEndStage.LAMP_MIDDLE, WaveEndStage.LAMP_RIGHT};
+      double x = lamps[i % 3], y = 92 - (i / 3) * 196;
       Gallery.Painting p = this.paintings.get(index);
       this.shown.add(new FramedPainting(this, p, x, y, w, h));
       this.add(new Label(shorten(p.title, 34), x, y - h / 2 - 30, Look.SMALL, Look.CANVAS));
     }
+    this.add(new Label("Gallery", 0, -232, 34, Look.CANVAS).heading());
     if (pages > 1) {
-      this.add(new Label((this.page + 1) + " / " + pages, 0, -240, Look.TEXT, Look.CANVAS));
-      Button prev = new Button("<", -80, -240, 50, 40, "button_grey", () -> {
+      this.add(new Label((this.page + 1) + " / " + pages, 250, -238, Look.TEXT, Look.CANVAS));
+      Button prev = new Button("<", 190, -240, 50, 40, "button_grey", () -> {
         this.page = (this.page + pages - 1) % pages;
         this.rebuild();
       });
-      Button next = new Button(">", 80, -240, 50, 40, "button_grey", () -> {
+      Button next = new Button(">", 310, -240, 50, 40, "button_grey", () -> {
         this.page = (this.page + 1) % pages;
         this.rebuild();
       });
@@ -73,13 +76,14 @@ public final class GalleryStage extends ScreenStage {
 
   private void buildOpen() {
     Gallery.Painting p = this.open;
-    double w = 560, h = w * 9 / 16;
-    new FramedPainting(this, p, 0, 45, w, h);
-    this.add(new Panel("panel", 0, -205, 520, 76));
-    this.add(new Label(p.title, 0, -188, Look.TEXT, Look.INK));
+    // hangs under the middle lamp, its plaque below
+    double w = 440, h = w * 9 / 16;
+    new FramedPainting(this, p, 0, 28, w, h);
+    this.add(new Panel("panel", 0, -170, 520, 70));
+    this.add(new Label(p.title, 0, -156, Look.TEXT, Look.INK));
     String date = DATE.format(Instant.ofEpochMilli(p.time).atZone(ZoneId.systemDefault()));
     this.add(new Label("Run " + p.run + ", wave " + p.wave + " - " + (p.master.isEmpty() ? "painted " : "accuracy ")
-        + Look.percent(p.score) + " - " + date, 0, -214, Look.SMALL, Look.MUTED));
+        + Look.percent(p.score) + " - " + date, 0, -182, Look.SMALL, Look.lighter(Look.INK, 0.35)));
     this.add(new Button("Back", -380, -240, 140, 44, "button_grey", () -> {
       this.open = null;
       this.rebuild();

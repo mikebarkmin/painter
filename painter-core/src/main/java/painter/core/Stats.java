@@ -27,6 +27,15 @@ public final class Stats {
   public double mixPower = 1;
   /** Fire rate multiplier while standing still. */
   public double stillFireRate = 1;
+  /** Extra small dots every splash scatters around itself. */
+  public int dots = 0;
+  /** The kind of tool the character is good with, or null. */
+  public ToolType favourite;
+
+  /** The extra strength of a tool of this kind: the character's favourite is stronger. */
+  public double boost(ToolType type) {
+    return type == this.favourite ? CharacterType.FAVOURITE_BOOST : 1;
+  }
 
   public double damageTaken(double raw) {
     return raw * (1 - Math.min(0.6, this.armor * 0.08));

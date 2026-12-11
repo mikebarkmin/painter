@@ -1,7 +1,6 @@
 package painter.game.arena;
 
 import org.openpatch.scratch.KeyCode;
-import org.openpatch.scratch.RotationStyle;
 import org.openpatch.scratch.Sprite;
 import painter.core.Run;
 import painter.core.Stats;
@@ -13,12 +12,17 @@ public final class PainterSprite extends Sprite {
   private final ArenaStage arena;
   private double hurtTimer;
   private boolean still = true;
+  private final Body body;
 
   public PainterSprite(ArenaStage arena) {
     this.arena = arena;
-    this.addCostume("painter", Art.PAINTER);
-    this.setRotationStyle(RotationStyle.LEFT_RIGHT);
-    this.setSize(80);
+    this.disableHitbox();
+    this.body = new Body(arena, this, Art.character(arena.getRun().character().id), 80, 3.2, 5);
+  }
+
+  /** Puts the painter's body on the stage, after the painter. */
+  void placeBody() {
+    this.body.place();
   }
 
   public boolean isStandingStill() {
@@ -48,7 +52,7 @@ public final class PainterSprite extends Sprite {
     if (!this.still) {
       double len = Math.hypot(dx, dy), step = s.speed / 60;
       double x = this.getX() + dx / len * step, y = this.getY() + dy / len * step;
-      this.setPosition(Math.max(-460, Math.min(460, x)), Math.max(-250, Math.min(200, y)));
+      this.setPosition(Math.max(-460, Math.min(460, x)), Math.max(-250, Math.min(150, y)));
       if (s.footTrail > 0) {
         this.arena.grid().paint(this.getX(), this.getY() - 26, s.footTrail, this.arena.getRun().mainColor(), s.dryTime);
       }
@@ -70,6 +74,8 @@ public final class PainterSprite extends Sprite {
     Run run = this.arena.getRun();
     run.setHealth(run.health() - run.stats().damageTaken(damage));
     this.hurtTimer = 0.7;
+    this.body.hit(0.6);
+    this.arena.shake(7);
     painter.game.Sfx.play(this.arena, "hurt", 70);
     if (run.health() <= 0) {
       this.arena.painterFell();

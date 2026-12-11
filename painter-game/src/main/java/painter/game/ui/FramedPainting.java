@@ -32,11 +32,11 @@ public final class FramedPainting {
     this.picture.setLayer(Layer.UI);
     double border = Math.max(8, width * 0.07);
     this.frame.addCostume("frame", Art.frame(painting.frame));
-    // the frame pictures (192 x 128) have a moulding 18 (plain) to 24 px (ornate) wide: the
-    // corners keep 24 px at a scale where 15 px is the border, so the moulding overlaps the
-    // picture's edge instead of leaving a gap
-    this.frame.setNineSlice(24, 24, 24, 24);
-    this.frame.setSize(100 * border / 15);
+    // the frame pictures (768 x 512) have a moulding 71 (plain) to 97 px (ornate) wide: the
+    // corners keep 96 px at a scale where 60 px is the border, so the moulding overlaps the
+    // picture's edge instead of leaving a gap; drawn smaller than built, so it stays sharp
+    this.frame.setNineSlice(96, 96, 96, 96);
+    this.frame.setSize(100 * border / 60);
     this.frame.setWidth(width + 2 * border);
     this.frame.setHeight(height + 2 * border);
     this.frame.setPosition(x, y);

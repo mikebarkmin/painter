@@ -77,8 +77,17 @@ public final class Shot extends Sprite {
       double r = this.splash * (0.18 + this.arena.random().nextDouble() * 0.22);
       this.arena.grid().paint(this.getX() + Math.cos(a) * d, this.getY() + Math.sin(a) * d, r, this.color, this.dry);
     }
+    // the Pointillist's extra dots, scattered a little further out
+    for (int i = 0; i < this.arena.getRun().stats().dots; i++) {
+      double a = this.arena.random().nextDouble() * Math.PI * 2;
+      double d = this.splash * (1.2 + this.arena.random().nextDouble() * 1.6);
+      this.arena.grid().paint(this.getX() + Math.cos(a) * d, this.getY() + Math.sin(a) * d,
+          Math.max(4, this.splash * 0.45), this.color, this.dry);
+    }
     if (this.lob) {
       this.arena.hitEnemies(this.getX(), this.getY(), this.splash, this.damage);
+      this.arena.shake(2.5);
+      this.arena.burst(this.getX(), this.getY(), painter.game.Look.of(this.color), 6, 220);
     }
     this.remove();
   }

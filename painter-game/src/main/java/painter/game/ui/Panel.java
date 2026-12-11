@@ -16,4 +16,10 @@ public class Panel extends Sprite {
     this.setLayer(Layer.UI);
     this.disableHitbox();
   }
+
+  /** Corners of {@code inset} picture pixels keep their shape (16 by default). */
+  public Panel withSlice(int inset) {
+    this.setNineSlice(inset, inset, inset, inset);
+    return this;
+  }
 }

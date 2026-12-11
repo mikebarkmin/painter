@@ -23,7 +23,8 @@ public final class HeadlessPreview {
     int waveNumber = args.length > 1 ? Integer.parseInt(args[1]) : 1;
     Files.createDirectories(out);
     Game game = Game.headless(Main.WIDTH, Main.HEIGHT);
-    Run run = new Run(42, Paint.RED);
+    painter.core.CharacterType who = painter.core.CharacterType.valueOf(System.getProperty("painter", "dabbler").toUpperCase(java.util.Locale.ROOT));
+    Run run = new Run(42, who, Paint.RED);
     if (args.length > 2 && args[2].equals("full")) {
       run.addTool(new Tool(ToolType.BALLOON, Paint.BLUE, 1));
       run.addTool(new Tool(ToolType.ROLLER, Paint.YELLOW, 1));

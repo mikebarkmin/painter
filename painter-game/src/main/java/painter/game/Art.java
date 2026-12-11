@@ -1,24 +1,31 @@
 package painter.game;
 
-/** Paths of the pictures, built by tools/build_assets.py. */
+/**
+ * Paths of the pictures, built by tools/build_assets.py. Sprites and UI pieces come at four times
+ * their size ({@code @4x}): Scratch for Java shows them at their size from the finer pixels, so
+ * they stay sharp on big screens. Backdrops are stretched to the stage and keep plain names.
+ */
 public final class Art {
+
+  /** The density suffix of sprites and UI pieces. */
+  private static final String DENSE = "@4x.png";
 
   private Art() {}
 
   public static String ui(String name) {
-    return "assets/ui/" + name + ".png";
+    return "assets/ui/" + name + DENSE;
   }
 
   public static String tool(String id) {
-    return "assets/tools/" + id + ".png";
+    return "assets/tools/" + id + DENSE;
   }
 
   public static String item(String id) {
-    return "assets/items/" + id + ".png";
+    return "assets/items/" + id + DENSE;
   }
 
   public static String enemy(String id) {
-    return "assets/enemies/" + id + ".png";
+    return "assets/enemies/" + id + DENSE;
   }
 
   public static String floor(String id) {
@@ -33,7 +40,17 @@ public final class Art {
     return "assets/frames/" + id + ".png";
   }
 
-  public static final String PAINTER = "assets/chars/painter.png";
-  public static final String DROP = "assets/fx/paint_drop.png";
+  public static final String PAINTER = "assets/chars/painter" + DENSE;
+
+  /** A playable painter's picture; the Dabbler is the painter from the first art set. */
+  public static String character(String id) {
+    return id.equals("dabbler") ? PAINTER : "assets/chars/" + id + DENSE;
+  }
+
+  /** The white silhouette next to a picture, for hit flashes. */
+  public static String white(String picture) {
+    return picture.endsWith(DENSE) ? picture.replace(DENSE, "_white" + DENSE) : picture.replace(".png", "_white.png");
+  }
+  public static final String DROP = "assets/fx/paint_drop" + DENSE;
   public static final String[] FLOORS = {"linen", "plaster", "wood", "paper"};
 }

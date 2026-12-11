@@ -225,8 +225,13 @@ The arena must look good as a painting, not like a grid of colored squares.
 - [x] Boss 1: The Grid Master
 - [x] Gallery screen
 
-Also in: squeegee, sponge, water bucket, drip bucket; commissions; tool merging; 12 items; sound
-and music; pause menu. Not yet: painter characters, sprinkler and palette knife tools, bosses 2–4
+Also in: five playable painters (Dabbler, Muralist, Pointillist, Purist, Sprayer) with a
+character select screen; code-driven character animation (hop, squash, lean, shadows, hit flash,
+pop-in and pop-out); juice (screen shake, droplet bursts, fallen cleaners turning into your paint,
+a cheer when the goal is reached); warnings before attacks (squeegees aim with a red line and
+wind up, the Grid Master's stripes are announced and hurt the painter); a HUD in the art's style
+whose coverage meter shows the actual colours on the floor. Also: squeegee, sponge, water bucket, drip bucket; commissions; tool merging; 12 items; sound
+and music; pause menu. Not yet: sprinkler and palette knife tools, bosses 2–4
 (The Dotter, The Swirl, The Great Wave, The Restorer), reputation and unlocks, PNG export button.
 
 ### Open questions

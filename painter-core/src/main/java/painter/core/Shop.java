@@ -13,6 +13,13 @@ public final class Shop {
   private final Offer[] offers = new Offer[SLOTS];
   private final boolean[] locked = new boolean[SLOTS];
   private int rerolls;
+  /** The only colour tools come in, or null for all three. */
+  private Paint onlyColour;
+
+  /** Lets the shop sell tools of one colour only (the Purist's rule). */
+  public void sellOnly(Paint colour) {
+    this.onlyColour = colour;
+  }
 
   public List<Offer> offers() {
     return Arrays.asList(this.offers.clone());
@@ -84,7 +91,7 @@ public final class Shop {
     return (int) Math.round(base * (1 + 0.1 * (wave - 1)));
   }
 
-  static Offer draw(int wave, Random rnd) {
+  Offer draw(int wave, Random rnd) {
     if (rnd.nextBoolean()) {
       ToolType[] types = ToolType.values();
       ToolType type = types[rnd.nextInt(types.length)];
@@ -94,7 +101,8 @@ public final class Shop {
       } else if (wave >= 6 && rnd.nextDouble() < 0.25) {
         tier = 2;
       }
-      Tool tool = new Tool(type, Paint.PRIMARIES[rnd.nextInt(3)], tier);
+      Paint colour = Paint.PRIMARIES[rnd.nextInt(3)];
+      Tool tool = new Tool(type, this.onlyColour != null ? this.onlyColour : colour, tier);
       return new Offer.ToolOffer(tool, scaled(tool.price(), wave));
     }
     List<ItemType> pool = new ArrayList<>();

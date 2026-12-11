@@ -34,15 +34,27 @@ public final class Main {
     return 1;
   }
 
+  /** {@code --painter muralist} picks the painter for a debug start. */
+  private static painter.core.CharacterType painterArgument(String[] args) {
+    for (int i = 0; i + 1 < args.length; i++) {
+      if (args[i].equals("--painter")) {
+        return painter.core.CharacterType.valueOf(args[i + 1].toUpperCase(java.util.Locale.ROOT));
+      }
+    }
+    return painter.core.CharacterType.DABBLER;
+  }
+
   public static void main(String[] args) {
     Session.debug = java.util.Arrays.asList(args).contains("--debug");
     Text.useFont(Look.FONT);
+    // the floor is painted with pens: two pixels per stage pixel keep it sharp on a 1080p screen
+    Window.usePenResolution(2);
     Window window = new Window(WIDTH, HEIGHT);
     int wave = waveArgument(args);
     if (Session.debug && wave > 1) {
       // debug: start straight at a later wave with a few tools and money
       Session.runNumber = Session.gallery.startRun();
-      Session.run = new Run(System.nanoTime(), Paint.RED);
+      Session.run = new Run(System.nanoTime(), painterArgument(args), Paint.RED);
       Session.run.addTool(new Tool(ToolType.BALLOON, Paint.BLUE, 1));
       Session.run.addTool(new Tool(ToolType.ROLLER, Paint.YELLOW, 1));
       Session.run.addTool(new Tool(ToolType.BRUSH, Paint.RED, 1));
