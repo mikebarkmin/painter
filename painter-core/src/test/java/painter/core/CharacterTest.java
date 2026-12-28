@@ -11,20 +11,20 @@ class CharacterTest {
   void everyPainterStartsWithTheirToolInThePickedColour() {
     for (CharacterType c : CharacterType.values()) {
       Run run = new Run(1, c, Paint.BLUE);
-      assertEquals(new Tool(c.startTool, Paint.BLUE, 1), run.tools().get(0), c.label);
-      assertEquals(run.stats().maxHealth, run.health(), 1e-9, c.label + " starts healthy");
+      assertEquals(new Tool(c.startTool, 1), run.tools().get(0), c.label());
+      assertEquals(run.stats().maxHealth, run.health(), 1e-9, c.label() + " starts healthy");
     }
   }
 
   @Test
   void theFavouriteToolIsStrongerThanForOthers() {
-    Tool roller = new Tool(ToolType.ROLLER, Paint.RED, 1);
+    Tool roller = new Tool(ToolType.ROLLER, 1);
     Run muralist = new Run(1, CharacterType.MURALIST, Paint.RED);
     Run dabbler = new Run(1, CharacterType.DABBLER, Paint.RED);
-    assertTrue(roller.damage(muralist.stats(), 0) > roller.damage(dabbler.stats(), 0));
-    assertTrue(roller.splash(muralist.stats(), 0) > roller.splash(dabbler.stats(), 0));
-    Tool spray = new Tool(ToolType.SPRAY, Paint.RED, 1);
-    assertEquals(spray.damage(dabbler.stats(), 0), spray.damage(muralist.stats(), 0), 1e-9, "only the favourite");
+    assertTrue(roller.damage(muralist.stats()) > roller.damage(dabbler.stats()));
+    assertTrue(roller.splash(muralist.stats()) > roller.splash(dabbler.stats()));
+    Tool spray = new Tool(ToolType.SPRAY, 1);
+    assertEquals(spray.damage(dabbler.stats()), spray.damage(muralist.stats()), 1e-9, "only the favourite");
   }
 
   @Test
@@ -36,19 +36,15 @@ class CharacterTest {
   }
 
   @Test
-  void thePuristIsSoldOnlyTheirColourAndGetsDoubleBonuses() {
+  void thePuristPaintsEveryWaveInTheirColour() {
     Run purist = new Run(7, CharacterType.PURIST, Paint.YELLOW);
-    for (int i = 0; i < 40; i++) {
-      purist.shop().restock(3, purist.random());
-      for (Offer o : purist.shop().offers()) {
-        if (o instanceof Offer.ToolOffer t) {
-          assertEquals(Paint.YELLOW, t.tool().color());
-        }
-      }
+    for (int w = 1; w <= 12; w++) {
+      assertEquals(java.util.List.of(Paint.YELLOW), purist.waveColours(), "wave " + w);
+      purist.finishWave(new WaveResult(1, 0.3, 10));
     }
-    purist.addTool(new Tool(ToolType.BALLOON, Paint.YELLOW, 1));
     Run dabbler = new Run(7, CharacterType.DABBLER, Paint.YELLOW);
-    dabbler.addTool(new Tool(ToolType.BALLOON, Paint.YELLOW, 1));
-    assertEquals(2 * dabbler.colorBonus(Paint.YELLOW), purist.colorBonus(Paint.YELLOW), 1e-9);
+    dabbler.finishWave(new WaveResult(1, 0.3, 10));
+    dabbler.finishWave(new WaveResult(1, 0.3, 10));
+    assertEquals(2, dabbler.waveColours().size(), "others paint in the wave's colours");
   }
 }

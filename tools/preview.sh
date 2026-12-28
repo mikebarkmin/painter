@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Plays 30 s of a wave without a window and saves the floor every 10 s.
+# Plays a wave without a window and saves the floor every 10 s and at the end.
 # tools/preview.sh <out folder> [wave] [full]   ("full": four tools, "six": six)
 # PAINTER=muralist tools/preview.sh ... plays as another painter.
 set -euo pipefail

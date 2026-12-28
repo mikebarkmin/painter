@@ -1,6 +1,7 @@
 package painter.game.ui;
 
 import org.openpatch.scratch.Layer;
+import org.openpatch.scratch.MouseCode;
 import org.openpatch.scratch.Sprite;
 import painter.game.Art;
 import painter.game.Look;
@@ -9,13 +10,11 @@ import painter.game.Look;
 public class Button extends Sprite {
 
   private final Label label;
-  private final String look;
   private Runnable action;
   private boolean enabled = true;
 
   /** @param look "button" (yellow), "button_blue", "button_red" or "button_grey" */
   public Button(String text, double x, double y, double width, double height, String look, Runnable action) {
-    this.look = look;
     this.action = action;
     this.addCostume("normal", Art.ui(look));
     this.addCostume("hover", Art.ui(look + "_hover"));
@@ -25,7 +24,10 @@ public class Button extends Sprite {
     this.setHeight(height);
     this.setLayer(Layer.UI);
     this.setPosition(x, y);
-    this.label = new Label(text, x, y + 3, Look.TEXT, Look.INK);
+    this.label = new Label(text, x, y + 3, height < 36 ? 16 : Look.TEXT, Look.INK);
+    if (height >= 40 && width >= 160 && !"button_grey".equals(look)) {
+      this.label.heading();
+    }
   }
 
   public Button(String text, double x, double y, double width, double height, Runnable action) {
@@ -40,6 +42,22 @@ public class Button extends Sprite {
   @Override
   public void whenRemovedFromStage() {
     this.label.remove();
+  }
+
+  public Button textSize(double size) {
+    this.label.setTextSize(size);
+    return this;
+  }
+
+  /** Hides or shows the button with its text. */
+  public void setShown(boolean shown) {
+    if (shown) {
+      this.show();
+      this.label.show();
+    } else {
+      this.hide();
+      this.label.hide();
+    }
   }
 
   public void setText(String text) {
@@ -87,7 +105,10 @@ public class Button extends Sprite {
   }
 
   @Override
-  public void whenClicked() {
+  public void whenClicked(MouseCode button) {
+    if (button != MouseCode.LEFT) {
+      return;
+    }
     if (this.enabled && this.isVisible() && this.action != null) {
       painter.game.Sfx.play(this.getStage(), "click", 50);
       this.action.run();

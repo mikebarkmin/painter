@@ -21,7 +21,7 @@ public final class SpawnMarker extends Sprite {
     this.setLayer(Layer.BACKGROUND);
     this.disableHitbox();
     this.setPosition(x, y);
-    if (type == EnemyType.GRID_MASTER) {
+    if (type.role == EnemyType.Role.BOSS) {
       this.setSize(300);
       this.left = 1.6;
     }

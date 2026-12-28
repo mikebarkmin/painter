@@ -5,27 +5,16 @@ import java.util.Random;
 /** Titles for finished paintings, like a catalogue would print them. */
 public final class Titles {
 
-  private static final String[] NOUNS = {"Panic", "Reverie", "Study", "Storm", "Afternoon", "Quarrel", "Escape",
-      "Morning", "Dance", "Siege", "Lullaby", "Riot", "Etude", "Confession", "Commotion", "Weather"};
+  /** How many nouns each language has for titles (title.nouns): a seed picks the same one in both. */
+  public static final int NOUNS = 16;
 
   private Titles() {}
 
   public static String adjective(Paint dominant) {
-    if (dominant == null) {
-      return "Empty";
-    }
-    return switch (dominant) {
-      case RED -> "Crimson";
-      case BLUE -> "Cobalt";
-      case YELLOW -> "Saffron";
-      case PURPLE -> "Violet";
-      case ORANGE -> "Tangerine";
-      case GREEN -> "Verdant";
-      case MUD -> "Muddy";
-    };
+    return Lang.t("title.colour." + (dominant == null ? "empty" : dominant.name().toLowerCase()));
   }
 
   public static String title(int number, Paint dominant, Random rnd) {
-    return "Untitled No. " + number + " - " + adjective(dominant) + " " + NOUNS[rnd.nextInt(NOUNS.length)];
+    return Lang.t("title.untitled", number, adjective(dominant), Lang.list("title.nouns")[rnd.nextInt(NOUNS)]);
   }
 }

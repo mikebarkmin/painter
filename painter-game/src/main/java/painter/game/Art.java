@@ -3,7 +3,8 @@ package painter.game;
 /**
  * Paths of the pictures, built by tools/build_assets.py. Sprites and UI pieces come at four times
  * their size ({@code @4x}): Scratch for Java shows them at their size from the finer pixels, so
- * they stay sharp on big screens. Backdrops are stretched to the stage and keep plain names.
+ * they stay sharp on big screens. Backdrops are stretched to the stage and keep plain names; the
+ * arena's floors are bigger than the stage and come at twice their size.
  */
 public final class Art {
 
@@ -28,8 +29,9 @@ public final class Art {
     return "assets/enemies/" + id + DENSE;
   }
 
+  /** An arena floor: the arena's size with a border, at twice that ({@code @2x}). */
   public static String floor(String id) {
-    return "assets/floors/" + id + ".png";
+    return "assets/floors/" + id + "@2x.png";
   }
 
   public static String bg(String id) {
@@ -47,10 +49,8 @@ public final class Art {
     return id.equals("dabbler") ? PAINTER : "assets/chars/" + id + DENSE;
   }
 
-  /** The white silhouette next to a picture, for hit flashes. */
-  public static String white(String picture) {
-    return picture.endsWith(DENSE) ? picture.replace(DENSE, "_white" + DENSE) : picture.replace(".png", "_white.png");
-  }
   public static final String DROP = "assets/fx/paint_drop" + DENSE;
+  /** A deep breath to pick up: it lets stress go. */
+  public static final String BREATH = "assets/fx/deep_breath" + DENSE;
   public static final String[] FLOORS = {"linen", "plaster", "wood", "paper"};
 }

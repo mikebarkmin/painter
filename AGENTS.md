@@ -13,11 +13,12 @@ working around it here. Then run `tools/use-local-scratch.sh` to use the change.
 
 ## Seeing the game without a screen
 
-- `tools/preview.sh <folder> [wave] [full]` plays 30 s of a wave headless (scripted walking and
-  aiming) and saves the floor every 10 s as PNG, with coverage numbers. The UI layer is not in
+- `tools/preview.sh <folder> [wave] [full]` plays a whole wave headless (scripted walking and
+  aiming) and saves the whole floor every 10 s and at the end as PNG, with coverage numbers. The UI layer is not in
   these pictures. `PAINTER=muralist tools/preview.sh ...` plays as another painter; use it to
-  check that every painter can reach the wave 1 goal (25% in 42 s) after a balance change.
-- `tools/xplay.sh start [--debug] [--wave N]` runs the real game on a virtual X display (:99).
+  check that every painter can reach the wave 1 goal (17% of the floor in 42 s) after a balance change.
+- `tools/xplay.sh start [--debug] [--wave N] [--tools airbrush,quill] [--items stencil_tape]` runs the real game on a
+  virtual X display (:99); `--tools` picks a debug start's tools (at most six with the first), `--items stencil_tape,beeswax` its items, `--curator director` its difficulty.
   Drive it with `DISPLAY=:99 xdotool ...`, take a screenshot with `tools/xplay.sh shot <file>`,
   end with `tools/xplay.sh stop`. Saves go to /tmp/painter-saves, never to the real gallery.
 
@@ -25,8 +26,13 @@ working around it here. Then run `tools/use-local-scratch.sh` to use the change.
 
 - Characters are animated in code, not with frames: `arena/Body` follows a logic sprite without a
   costume and adds the hop, squash, lean, shadow, spawn pop, hit squish and white flash
-  (`*_white.png`, made by build_assets.py) and the death pop. New characters only need one
+  (the brightness effect) and the death pop. New characters only need one
   front-facing picture.
+- Paint is drawn by `arena/PaintLayer` from what `PaintGrid` reports, each cell in the style of
+  the technique that painted it (`arena/Marks`) and in the run's `Palette` (always through
+  `Look.of`). On boss copies, right-coloured paint is crisp instead (`RegionShapes`). At the end of
+  a wave `arena/Varnish` finishes the floor before the picture is taken; `tools/preview.sh` saves
+  that as `wave<N>-finished.png`.
 - UI pieces are drawn by build_assets.py in the art's style (thick #2a2233 outline, flat fill,
   hard shadow): `card`, `panel`, buttons, `track`/`pill` meters. HUD icons come from Codex
   (`art/CODEX_CHARS_BRIEF.md`).

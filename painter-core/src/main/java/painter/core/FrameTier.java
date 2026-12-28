@@ -2,17 +2,15 @@ package painter.core;
 
 /** The frame a finished wave's painting gets: the better the wave, the finer the frame. */
 public enum FrameTier {
-  WOOD("Wooden frame"), SILVER("Silver frame"), GOLD("Gold frame"), ORNATE("Ornate gold frame");
+  WOOD, SILVER, GOLD, ORNATE;
 
-  public final String label;
-
-  FrameTier(String label) {
-    this.label = label;
+  public String label() {
+    return Lang.t("frame." + this.id());
   }
 
-  /** From how far the score beat the target, plus a bonus for a met commission. */
-  public static FrameTier of(double score, double target, boolean commissionMet) {
-    double margin = score - target + (commissionMet ? 0.1 : 0);
+  /** From how far the score beat the target. */
+  public static FrameTier of(double score, double target) {
+    double margin = score - target;
     if (margin >= 0.22) {
       return ORNATE;
     }
@@ -23,6 +21,11 @@ public enum FrameTier {
       return SILVER;
     }
     return WOOD;
+  }
+
+  /** The next finer frame (ornate stays ornate). */
+  public FrameTier finer() {
+    return values()[Math.min(values().length - 1, this.ordinal() + 1)];
   }
 
   public String id() {

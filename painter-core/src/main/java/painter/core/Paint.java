@@ -5,13 +5,18 @@ package painter.core;
  * colours adds their primaries, so red over blue gives purple and all three give mud.
  */
 public enum Paint {
-  RED(1, 0xe63946, "Red"),
-  BLUE(2, 0x2f5fd0, "Blue"),
-  PURPLE(3, 0x7b3fb0, "Purple"),
-  YELLOW(4, 0xf6c431, "Yellow"),
-  ORANGE(5, 0xf2832b, "Orange"),
-  GREEN(6, 0x3fa34d, "Green"),
-  MUD(7, 0x7a5a3a, "Mud");
+  RED(1, 0xe63946),
+  BLUE(2, 0x2f5fd0),
+  PURPLE(3, 0x7b3fb0),
+  YELLOW(4, 0xf6c431),
+  ORANGE(5, 0xf2832b),
+  GREEN(6, 0x3fa34d),
+  MUD(7, 0x7a5a3a),
+  /**
+   * White: no primaries. It is not paint that stays: wherever it lands the floor is bare again,
+   * the painter's own paint and the rivals' alike. It takes the eraser's place.
+   */
+  WHITE(0, 0xfbf7ee);
 
   /** The primaries a tool can carry. */
   public static final Paint[] PRIMARIES = {RED, BLUE, YELLOW};
@@ -21,15 +26,23 @@ public enum Paint {
 
   public final int mask;
   public final int rgb;
-  public final String label;
 
-  Paint(int mask, int rgb, String label) {
+  Paint(int mask, int rgb) {
     this.mask = mask;
     this.rgb = rgb;
-    this.label = label;
   }
 
-  /** The colour with these primaries; mask 1 to 7. */
+  /** The colour's name, as on a button: "Red", "Rot". */
+  public String label() {
+    return Lang.t("paint." + this.name().toLowerCase());
+  }
+
+  /** The colour's name inside a sentence: "red", "Rot". */
+  public String inline() {
+    return Lang.t("paint." + this.name().toLowerCase() + ".inline");
+  }
+
+  /** The colour with these primaries; mask 1 to 7 (0 is white). */
   public static Paint ofMask(int mask) {
     for (Paint p : values()) {
       if (p.mask == mask) {

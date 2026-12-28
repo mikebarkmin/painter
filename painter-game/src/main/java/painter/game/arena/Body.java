@@ -10,7 +10,8 @@ import painter.game.Art;
  * owner (a sprite without a costume that holds the position and the rules), hops and squashes
  * when walking, breathes when standing, leans and waddles toward where it goes and casts a soft
  * shadow. It pops in when it appears, squishes and flashes white when hit and pops flat when it
- * falls.
+ * falls. A tense body (the painter focusing) braces: it crouches, hops and waddles less, holds
+ * its breath, leans in and trembles a little.
  */
 final class Body extends Sprite {
 
@@ -22,12 +23,13 @@ final class Body extends Sprite {
   private final double baseW, baseH;
   /** Hops per second while walking, and how high (stage pixels). */
   private final double stepRate, hopHeight;
-  private double age, phase, moving, lean, squish, flash, lastX, lastY;
+  private double age, phase, moving, lean, squish, flash, lastX, lastY, tension;
+  private boolean tense;
   private double dying = -1;
   private boolean placed;
 
   /**
-   * @param picture the costume's path; a white silhouette is expected next to it ({@code _white})
+   * @param picture the costume's path
    * @param percent the size the picture is drawn at
    */
   Body(ArenaStage arena, Sprite owner, String picture, double percent, double stepRate, double hopHeight) {
@@ -36,8 +38,6 @@ final class Body extends Sprite {
     this.stepRate = stepRate;
     this.hopHeight = hopHeight;
     this.addCostume("look", picture);
-    this.addCostume("white", Art.white(picture));
-    this.switchCostume("look");
     this.setSize(percent);
     this.baseW = this.getWidth();
     this.baseH = this.getHeight();
@@ -47,11 +47,20 @@ final class Body extends Sprite {
     this.disableHitbox();
     this.shadow.addCostume("shadow", Art.ui("shadow"));
     this.shadow.setLayer(Layer.BACKGROUND);
+    // figures stand on the foreground layer, above the marks CopyCheck draws on its canvas
+    this.setLayer(Layer.FOREGROUND);
     this.shadow.disableHitbox();
   }
 
-  /** Puts the body and its shadow on the stage. */
+  /**
+   * Puts the body and its shadow on the stage, where the owner stands. Hidden until its first run
+   * (which sets size and pose): a sprite added during a tick is drawn once before it runs.
+   */
   void place() {
+    this.setPosition(this.owner.getX(), this.owner.getY());
+    this.shadow.setPosition(this.owner.getX(), this.owner.getY());
+    this.hide();
+    this.shadow.hide();
     this.arena.add(this.shadow);
     this.arena.add(this);
   }
@@ -60,6 +69,11 @@ final class Body extends Sprite {
   void hit(double strength) {
     this.squish = Math.min(1, this.squish + strength);
     this.flash = 0.07;
+  }
+
+  /** Braces while true, eases back when false. */
+  void setTense(boolean tense) {
+    this.tense = tense;
   }
 
   /** Pops flat and goes away. */
@@ -79,6 +93,8 @@ final class Body extends Sprite {
       this.lastX = x;
       this.lastY = y;
       this.placed = true;
+      this.show();
+      this.shadow.show();
     }
     double vx = (x - this.lastX) / DT, vy = (y - this.lastY) / DT;
     this.lastX = x;
@@ -103,13 +119,16 @@ final class Body extends Sprite {
     } else {
       double speed = Math.hypot(vx, vy);
       this.moving += ((speed > 8 ? 1 : 0) - this.moving) * Math.min(1, 10 * DT);
-      this.phase += DT * this.stepRate * Math.PI * this.moving;
-      hop = Math.abs(Math.sin(this.phase)) * this.hopHeight * this.moving;
-      // squashed on landing, stretched in the air; breathing when standing
-      double bounce = -0.08 * Math.cos(2 * this.phase) * this.moving;
-      double breathe = 0.03 * Math.sin(this.age * 2.6) * (1 - this.moving);
-      sy = 1 + bounce + breathe;
-      sx = 1 - 0.8 * (bounce + breathe);
+      this.tension += ((this.tense ? 1 : 0) - this.tension) * Math.min(1, 8 * DT);
+      // tense steps are slower, flatter shuffles
+      this.phase += DT * this.stepRate * Math.PI * this.moving * (1 - 0.35 * this.tension);
+      hop = Math.abs(Math.sin(this.phase)) * this.hopHeight * this.moving * (1 - 0.75 * this.tension);
+      // squashed on landing, stretched in the air; breathing when standing, a held breath when tense
+      double bounce = -0.08 * Math.cos(2 * this.phase) * this.moving * (1 - 0.6 * this.tension);
+      double breathe = 0.03 * Math.sin(this.age * (2.6 - 1.2 * this.tension)) * (1 - this.moving) * (1 - 0.7 * this.tension);
+      double tremble = 0.012 * Math.sin(this.age * 47) * this.tension;
+      sy = 1 + bounce + breathe - 0.07 * this.tension;
+      sx = 1 - 0.8 * (bounce + breathe) + 0.05 * this.tension + tremble;
       this.squish *= Math.exp(-10 * DT);
       sx *= 1 + 0.3 * this.squish;
       sy *= 1 - 0.3 * this.squish;
@@ -124,9 +143,10 @@ final class Body extends Sprite {
       this.lean += (wantLean - this.lean) * Math.min(1, 12 * DT);
       this.setTransparency(this.owner.getTransparency());
     }
-    double waddle = Math.sin(this.phase) * 5 * this.moving;
+    double waddle = Math.sin(this.phase) * 5 * this.moving * (1 - 0.8 * this.tension);
     boolean left = this.owner.getDirection() > 180;
-    double tilt = (left ? -this.lean : this.lean) + waddle;
+    // leans in toward where it faces while tense
+    double tilt = (left ? -this.lean : this.lean) + waddle + 6 * this.tension;
     this.setDirection(left ? 270 - tilt : 90 + tilt);
 
     this.setWidth(Math.max(0.1, this.baseW * scale * sx));
@@ -136,7 +156,7 @@ final class Body extends Sprite {
 
     if (this.flash > 0) {
       this.flash -= DT;
-      this.switchCostume(this.flash > 0 ? "white" : "look");
+      this.setBrightnessEffect(this.flash > 0 ? 100 : 0); // a white silhouette
     }
 
     double sw = this.baseW * scale * 0.9 * (1 - hop / 60);

@@ -1,10 +1,13 @@
 package painter.game;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import org.openpatch.scratch.Stage;
 import org.openpatch.scratch.Window;
+import painter.core.EnemyType;
+import painter.core.WaveSpec;
 
 /**
  * The sound effects (made by tools/build_sfx.py) and the music. A sound heard often comes in four
@@ -55,8 +58,11 @@ public final class Sfx {
     music("assets/music/menu.ogg");
   }
 
-  public static void arenaMusic() {
-    music("assets/music/arena.ogg");
+  /** The arena's loop, or on a boss wave that boss's own theme (made by tools/build_music.py). */
+  public static void arenaMusic(WaveSpec wave) {
+    EnemyType boss = wave.boss();
+    music(boss == null ? "assets/music/arena.ogg"
+        : "assets/music/boss_" + boss.name().toLowerCase(Locale.ROOT) + ".ogg");
   }
 
   /** Crossfades to a track; nothing without a window (headless previews and tests). */

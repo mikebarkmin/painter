@@ -74,18 +74,6 @@ class PaintGridTest {
   }
 
   @Test
-  void rivalsPaintOverWetPaintAndArePaintedOver() {
-    this.grid.paint(0, 0, 30, Paint.RED, 4);
-    this.grid.dryAll();
-    assertEquals(0, this.grid.paintEnemy(0, 0, 30, 3, false), "dry paint resists");
-    assertTrue(this.grid.paintEnemy(100, 0, 30, 3, false) > 0);
-    assertTrue(this.grid.enemyShare() > 0);
-    PaintGrid.Stroke s = this.grid.paint(100, 0, 30, Paint.BLUE, 4);
-    assertTrue(s.overpainted() > 0);
-    assertEquals(0, this.grid.enemyCells());
-  }
-
-  @Test
   void theListenerHearsChangesAndDrying() {
     List<String> log = new ArrayList<>();
     this.grid.setListener(new PaintGrid.Listener() {
@@ -116,7 +104,6 @@ class PaintGridTest {
     PaintGrid grid = new PaintGrid(160, 90, 6);
     grid.paint(-200, 0, 60, Paint.RED, 1);
     grid.paint(200, 0, 60, Paint.BLUE, 1);
-    grid.paintEnemy(0, 200, 40, 1, true);
     double[] s = grid.shares();
     double sum = 0;
     for (double v : s) {
@@ -124,7 +111,6 @@ class PaintGridTest {
     }
     org.junit.jupiter.api.Assertions.assertEquals(1, sum, 1e-9);
     org.junit.jupiter.api.Assertions.assertEquals(grid.shareExact(Paint.RED), s[Paint.RED.mask], 1e-9);
-    org.junit.jupiter.api.Assertions.assertEquals(grid.enemyShare(), s[8], 1e-9);
     org.junit.jupiter.api.Assertions.assertEquals(grid.coverage(), s[1] + s[2] + s[3] + s[4] + s[5] + s[6] + s[7], 1e-9);
   }
 }

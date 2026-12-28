@@ -14,17 +14,17 @@ public sealed interface Offer {
     }
 
     public String description() {
-      return this.tool.type().description;
+      return this.tool.type().description();
     }
   }
 
   record ItemOffer(ItemType item, int price) implements Offer {
     public String label() {
-      return this.item.label;
+      return this.item.label();
     }
 
     public String description() {
-      return this.item.description;
+      return this.item.description();
     }
   }
 }

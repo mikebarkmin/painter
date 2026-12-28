@@ -12,7 +12,7 @@ import painter.game.Gallery;
 public final class FramedPainting {
 
   private final Sprite picture = new Sprite();
-  private final Sprite frame = new Sprite();
+  private final Sprite frame;
   private final double x, y, width, height;
 
   /** {@code width} and {@code height} are the picture's; the frame goes around it. */
@@ -30,20 +30,30 @@ public final class FramedPainting {
     this.picture.setHeight(height);
     this.picture.setPosition(x, y);
     this.picture.setLayer(Layer.UI);
+    stage.add(this.picture);
+    this.frame = frame(stage, painting.frame, x, y, width, height);
+  }
+
+  /**
+   * A frame alone, around a picture of {@code width} by {@code height} at x, y: for a picture drawn
+   * some other way, as with a pen on the UI layer (a layer's drawing lies under its sprites).
+   */
+  public static Sprite frame(Stage stage, String frameId, double x, double y, double width, double height) {
+    Sprite frame = new Sprite();
     double border = Math.max(8, width * 0.07);
-    this.frame.addCostume("frame", Art.frame(painting.frame));
+    frame.addCostume("frame", Art.frame(frameId));
     // the frame pictures (768 x 512) have a moulding 71 (plain) to 97 px (ornate) wide: the
     // corners keep 96 px at a scale where 60 px is the border, so the moulding overlaps the
     // picture's edge instead of leaving a gap; drawn smaller than built, so it stays sharp
-    this.frame.setNineSlice(96, 96, 96, 96);
-    this.frame.setSize(100 * border / 60);
-    this.frame.setWidth(width + 2 * border);
-    this.frame.setHeight(height + 2 * border);
-    this.frame.setPosition(x, y);
-    this.frame.setLayer(Layer.UI);
-    this.frame.disableHitbox();
-    stage.add(this.picture);
-    stage.add(this.frame);
+    frame.setNineSlice(96, 96, 96, 96);
+    frame.setSize(100 * border / 60);
+    frame.setWidth(width + 2 * border);
+    frame.setHeight(height + 2 * border);
+    frame.setPosition(x, y);
+    frame.setLayer(Layer.UI);
+    frame.disableHitbox();
+    stage.add(frame);
+    return frame;
   }
 
   /** Whether the mouse pointer is over the painting. */

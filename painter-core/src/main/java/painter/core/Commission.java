@@ -1,63 +1,121 @@
 package painter.core;
 
-/** A client's wish for a wave, paid extra when met at the end of the wave. */
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+import java.util.function.ToIntFunction;
+
+/**
+ * A client's job for a normal wave, in the wave's own colours, paid extra at the end of the wave if
+ * met: more drops, and the painting's frame one finer. Boss waves have none: the copy is the job.
+ */
 public sealed interface Commission {
 
-  String description();
+  /** The job in the player's language. */
+  String text();
 
-  /** How far along the wish is, 0 to 1. */
-  double progress(PaintGrid grid);
+  /** The colour it is about, for its bar and splat. */
+  Paint colour();
 
-  default boolean met(PaintGrid grid) {
-    return this.progress(grid) >= 1;
-  }
-
+  /** Drops paid when it is met. */
   int reward();
 
-  /** At least {@code min} of the floor in a colour that contains {@code primary}. */
-  record ColorShare(Paint primary, double min, int reward) implements Commission {
-    public String description() {
-      return Math.round(this.min * 100) + "% " + this.primary.label.toLowerCase() + " (mixes count)";
+  /**
+   * How far along it is, 0 to 1.
+   *
+   * @param kills how many cleaners each primary has taken out this wave
+   */
+  double progress(PaintGrid grid, ToIntFunction<Paint> kills);
+
+  default boolean met(PaintGrid grid, ToIntFunction<Paint> kills) {
+    return this.progress(grid, kills) >= 1;
+  }
+
+  /** At least {@code min} of the floor in a colour that contains {@code colour} (mixes count). */
+  record Share(Paint colour, double min, int reward) implements Commission {
+    public String text() {
+      return Lang.t("commission.share", percent(this.min), this.colour.inline());
     }
 
-    public double progress(PaintGrid grid) {
-      return Math.min(1, grid.share(this.primary) / this.min);
+    public double progress(PaintGrid grid, ToIntFunction<Paint> kills) {
+      return Math.min(1, grid.share(this.colour) / this.min);
     }
   }
 
-  /** Every corner of the arena (a quarter of its width and height) covered to {@code min}. */
-  record Corners(double min, int reward) implements Commission {
-    public String description() {
-      return "All four corners " + Math.round(this.min * 100) + "% painted";
+  /** At least {@code min} of the floor in exactly the mixed colour {@code colour}. */
+  record Mix(Paint colour, double min, int reward) implements Commission {
+    public String text() {
+      return Lang.t("commission.mix", percent(this.min), this.colour.inline());
     }
 
-    public double progress(PaintGrid grid) {
-      double q = 0.25;
-      double worst = Math.min(Math.min(grid.coverage(0, 0, q, q), grid.coverage(1 - q, 0, 1, q)),
-          Math.min(grid.coverage(0, 1 - q, q, 1), grid.coverage(1 - q, 1 - q, 1, 1)));
-      return Math.min(1, worst / this.min);
+    public double progress(PaintGrid grid, ToIntFunction<Paint> kills) {
+      return Math.min(1, grid.shareExact(this.colour) / this.min);
     }
   }
 
-  /** No rival paint left on the floor. */
-  record NoRivalPaint(int reward) implements Commission {
-    public String description() {
-      return "Leave no rival paint";
+  /** Each of the wave's colours on at least {@code min} of the floor (mixes count). */
+  record Balance(List<Paint> colours, double min, int reward) implements Commission {
+    public Balance {
+      colours = List.copyOf(colours);
     }
 
-    public double progress(PaintGrid grid) {
-      return grid.enemyCells() == 0 ? 1 : Math.max(0, 1 - grid.enemyShare() * 20);
+    public String text() {
+      return Lang.t("commission.balance", percent(this.min));
+    }
+
+    public Paint colour() {
+      return this.colours.get(0);
+    }
+
+    public double progress(PaintGrid grid, ToIntFunction<Paint> kills) {
+      double worst = 1;
+      for (Paint c : this.colours) {
+        worst = Math.min(worst, grid.share(c) / this.min);
+      }
+      return Math.min(1, worst);
     }
   }
 
-  /** At least {@code min} of the floor in exactly the mixed colour {@code mix}. */
-  record Mixed(Paint mix, double min, int reward) implements Commission {
-    public String description() {
-      return Math.round(this.min * 100) + "% pure " + this.mix.label.toLowerCase();
+  /** At least {@code count} cleaners taken out with {@code colour}. */
+  record Hunt(Paint colour, int count, int reward) implements Commission {
+    public String text() {
+      return Lang.t("commission.hunt", this.count, this.colour.inline());
     }
 
-    public double progress(PaintGrid grid) {
-      return Math.min(1, grid.shareExact(this.mix) / this.min);
+    public double progress(PaintGrid grid, ToIntFunction<Paint> kills) {
+      return Math.min(1, (double) kills.applyAsInt(this.colour) / this.count);
     }
+  }
+
+  /**
+   * The job for normal wave {@code n} with {@code colours} and a coverage {@code target}: one or two
+   * colours only allow a share or a hunt, more also a mix or a balance.
+   */
+  static Commission plan(int n, List<Paint> colours, double target, Random rnd) {
+    int reward = 8 + 2 * n;
+    Paint one = colours.get(rnd.nextInt(colours.size()));
+    int hunt = 4 + n / 2;
+    if (colours.size() == 1) {
+      return rnd.nextBoolean() ? new Hunt(one, hunt, reward)
+          : new Share(one, round(target * 1.2), reward);
+    }
+    return switch (rnd.nextInt(4)) {
+      case 0 -> new Share(one, round(target * 0.6), reward);
+      case 1 -> {
+        Paint other = colours.get((colours.indexOf(one) + 1 + rnd.nextInt(colours.size() - 1)) % colours.size());
+        yield new Mix(Paint.ofMask(one.mask | other.mask), round(target * 0.15), reward + 4);
+      }
+      case 2 -> new Balance(colours, round(target * 0.85 / colours.size()), reward);
+      default -> new Hunt(one, hunt, reward);
+    };
+  }
+
+  /** To whole percent, as it is shown. */
+  private static double round(double share) {
+    return Math.max(0.01, Math.round(share * 100) / 100.0);
+  }
+
+  private static String percent(double share) {
+    return String.format(Locale.ROOT, "%.0f%%", share * 100);
   }
 }
