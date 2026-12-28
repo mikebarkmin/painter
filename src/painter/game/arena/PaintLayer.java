@@ -1,6 +1,5 @@
 package painter.game.arena;
 
-import java.util.BitSet;
 import org.openpatch.scratch.Color;
 import org.openpatch.scratch.Layer;
 import org.openpatch.scratch.Pen;
@@ -8,6 +7,7 @@ import org.openpatch.scratch.Stage;
 import painter.core.Paint;
 import painter.core.PaintGrid;
 import painter.core.Technique;
+import painter.game.Bits;
 import painter.game.Look;
 
 /**
@@ -24,23 +24,23 @@ public final class PaintLayer implements PaintGrid.Listener {
   private final PaintGrid grid;
   private final Pen pen = new Pen();
   private final Pen eraser = new Pen();
-  private final BitSet cleaned;
-  private final BitSet redraw;
+  private final Bits cleaned;
+  private final Bits redraw;
   /** On a boss wave, the finished regions, drawn again where paint touches them. */
   private Outlines outlines;
   /** On a boss wave, the regions' shapes, for crisp paint; and crisp cells to draw again. */
   private RegionShapes shapes;
   private final Pen crisp = new Pen();
-  private final BitSet recrisp;
+  private final Bits recrisp;
   private final byte[] stains;
   private final Pen stainPen = new Pen();
   private boolean stainless;
 
   public PaintLayer(Stage stage, PaintGrid grid) {
     this.grid = grid;
-    this.cleaned = new BitSet(grid.total());
-    this.redraw = new BitSet(grid.total());
-    this.recrisp = new BitSet(grid.total());
+    this.cleaned = new Bits(grid.total());
+    this.redraw = new Bits(grid.total());
+    this.recrisp = new Bits(grid.total());
     this.stains = new byte[grid.total()];
     this.pen.setLayer(Layer.MAIN);
     this.pen.setSize(grid.cellSize() * 2.1);

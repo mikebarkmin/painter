@@ -1,13 +1,13 @@
 package painter.game.arena;
 
 import java.util.ArrayList;
-import java.util.BitSet;
 import java.util.List;
 import org.openpatch.scratch.Layer;
 import org.openpatch.scratch.Pen;
 import org.openpatch.scratch.Stage;
 import painter.core.PaintGrid;
 import painter.core.Template;
+import painter.game.Bits;
 import painter.game.Look;
 
 /**
@@ -30,7 +30,7 @@ final class Outlines {
   /** Cells within two of a line: paint there may cover its edge. */
   private final boolean[] near;
   /** Blocks of BLOCK × BLOCK cells to draw again at the next update. */
-  private final BitSet dirty = new BitSet();
+  private final Bits dirty;
   private final int blockCols;
   private boolean drawn;
 
@@ -62,6 +62,8 @@ final class Outlines {
       }
     }
     this.blockCols = (int) Math.ceil(cols / BLOCK);
+    int blockRows = (int) Math.ceil(grid.rows() / BLOCK);
+    this.dirty = new Bits(this.blockCols * blockRows);
     this.pen.setLayer(Layer.MAIN);
     this.pen.setColor(Look.INK);
     this.pen.setSize(STEP + 0.7);

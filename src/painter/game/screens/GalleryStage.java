@@ -1,9 +1,6 @@
 package painter.game.screens;
 
 import painter.core.Lang;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import org.openpatch.scratch.Window;
@@ -90,9 +87,7 @@ public final class GalleryStage extends ScreenStage {
     this.add(new Panel("panel", 0, -159, 540, 92));
     this.add(new TitleField(p, 0, -141, 440, 38, Look.TEXT, 34));
     // dates read the way the language writes them: "11 Dec 2026", "11. Dez. 2026"
-    DateTimeFormatter dates = DateTimeFormatter.ofPattern(Lang.t("gallery.date"),
-        java.util.Locale.forLanguageTag(Lang.language()));
-    String date = dates.format(Instant.ofEpochMilli(p.time).atZone(ZoneId.systemDefault()));
+    String date = formatDate(p.time);
     this.add(new Label(Lang.t(p.master.isEmpty() ? "gallery.plaque" : "gallery.plaque.master", p.run, p.wave,
         Look.percent(p.score), date), 0, -179, 17, Look.MUTED));
     this.add(new Button(Lang.t("button.back"), -380, -230, 140, 44, "button_grey", () -> {
@@ -122,6 +117,33 @@ public final class GalleryStage extends ScreenStage {
         return;
       }
     }
+  }
+
+  /**
+   * The painting's date as the language writes it: "11 Dec 2026" or "11. Dez. 2026".
+   * Codebude's runtime has no {@code java.time.format.DateTimeFormatter} and no
+   * {@code Instant.ofEpochMilli}, so the civil date is computed from the epoch days (Howard
+   * Hinnant's algorithm) and the month names are here.
+   */
+  private static String formatDate(long millis) {
+    // days since the civil epoch (1970-01-01), shifted to the March-based civil calendar;
+    // all values are positive for any date after 1970, so / and % match floorDiv/floorMod
+    long z = millis / 86_400_000L + 719_468;
+    long era = z / 146_097;
+    long doe = z - era * 146_097;
+    long yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    long y = yoe + era * 400;
+    long doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    long mp = (5 * doy + 2) / 153;
+    long d = doy - (153 * mp + 2) / 5 + 1;
+    long m = mp + (mp < 10 ? 3 : -9);
+    y += m <= 2 ? 1 : 0;
+    String[] months = Lang.language().equals("de")
+        ? new String[] {"Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."}
+        : new String[] {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+    return Lang.language().equals("de")
+        ? d + ". " + months[(int) m - 1] + " " + y
+        : d + " " + months[(int) m - 1] + " " + y;
   }
 
   private static String shorten(String s, int n) {

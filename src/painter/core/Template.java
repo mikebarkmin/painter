@@ -236,7 +236,7 @@ public final class Template {
     }
     double painted = 0.40 * (sum / colours) + 0.35 * least;
     double score = total[white] == 0 ? painted / 0.75 : 0.25 * clean + painted;
-    return new Progress(score, total[white] == 0 ? 1 : clean, java.util.Collections.unmodifiableMap(shares), wrong);
+    return new Progress(score, total[white] == 0 ? 1 : clean, shares, wrong);
   }
 
   /** Boss 1: big flat blocks of primary colour between thick black lines. */
