@@ -30,6 +30,9 @@ find "$STAGING/painter" -type f ! -name "*.java" ! -name "*.properties" -delete
 # Assets: assets/** -> assets/**
 cp -r assets "$STAGING/assets"
 
+# License
+cp LICENSE "$STAGING/LICENSE"
+
 # A short readme so the project explains itself inside Codebude.
 cat > "$STAGING/README.md" <<'EOF'
 # Painter
@@ -47,11 +50,14 @@ Run it: open `painter/game/Main.java` and press Run. The entry point is
 
 Saves (gallery, profile, settings) go to the project's `saves/` folder.
 Paintings are downloaded as PNG files when a wave ends.
+
+License: GPL-2.0-only. See LICENSE.
+Created with Claude Opus 5.5, Mistral 5 Flash and Codex Astra 6.3.
 EOF
 
 cd "$STAGING"
 if command -v zip >/dev/null 2>&1; then
-  zip -qr "$OLDPWD/$OUT" painter assets README.md
+  zip -qr "$OLDPWD/$OUT" painter assets LICENSE README.md
 else
   python3 -c "
 import zipfile, os

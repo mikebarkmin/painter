@@ -264,3 +264,13 @@ The flat layout doubles as the Codebude project format (see above).
 | `tools/build_sfx.py`, `tools/build_music.py` | Synthesize the sounds and the music: menu, arena and one theme per boss (numpy, scipy, ffmpeg). |
 
 Fonts: Patrick Hand and Lilita One, both under the SIL Open Font License (`assets/fonts/`).
+
+## License
+
+GPL-2.0-only. See [LICENSE](LICENSE).
+
+Built on [Scratch for Java](https://github.com/openpatch/scratch-for-java) (MIT).
+
+## Credits
+
+Created with Claude Opus 5.5, Mistral 5 Flash and Codex Astra 6.3.

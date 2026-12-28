@@ -12,6 +12,12 @@
   <description>A roguelite about painting an arena, built with Scratch for Java.
     The flat layout (src/painter/, assets/) is also the Codebude project format;
     tools/release.sh packs it as a zip for import.</description>
+  <licenses>
+    <license>
+      <name>GNU General Public License, Version 2</name>
+      <url>https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt</url>
+    </license>
+  </licenses>
 
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
