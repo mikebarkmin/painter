@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Composes Painter's music loops into painter-game/src/main/resources/assets/music/.
+"""Composes Painter's music loops into assets/music/.
 
   menu.ogg               calm: soft pads and a plucked melody, 80 bpm
   arena.ogg              driving: pumping bass, marimba sixteenths, four-on-the-floor, 140 bpm
@@ -27,7 +27,7 @@ import numpy as np
 from scipy.signal import butter, lfilter
 
 RATE = 44100
-OUT = os.path.join(os.path.dirname(__file__), "..", "painter-game", "src", "main", "resources", "assets", "music")
+OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "music")
 RNG = np.random.default_rng(5)
 
 

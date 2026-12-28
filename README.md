@@ -17,13 +17,29 @@ released yet: `Pen.setErasing`, `Pixels.save`, `RotationStyle.ALL_AROUND_UPRIGHT
 
     tools/use-local-scratch.sh                # build the library, install it as local.scratch4j:scratch-all:dev
     mvn -q install                            # build and test the game
-    mvn -q -pl painter-game exec:java         # play
+    mvn -q exec:java                          # play
 
 `SCRATCH4J_DIR` points the first script at another checkout (default
 `~/Sources/openpatch/scratch-for-java`).
 
 Debug: `-Dexec.args="--debug"` (F2 ends the wave, F3 paints the whole floor),
 `-Dexec.args="--debug --wave 5 --painter muralist --curator director"` starts a run at wave 5 with the Muralist, judged by the director.
+
+## Codebude release
+
+The repository layout **is** the [Codebude](https://github.com/openpatch/codebude) project
+format: sources in `src/painter/`, assets in `assets/`. To pack a release zip that Codebude
+imports directly:
+
+    tools/release.sh               # builds dist/painter-codebude-<version>.zip
+
+Then import the zip at [codebude.openpatch.org](https://codebude.openpatch.org/) (New project →
+Java → drop the zip into the file tree). The entry point is `painter.game.Main`.
+
+Three things differ from the desktop version in Codebude's browser runtime, and the code works
+around them: full screen uses `window.setFullScreen(true)` (the static `Window.useFullScreen()`
+does not exist there), paintings are written synchronously (no `Thread.join`), and the language
+bundle asks for `Locale.ROOT` for English (no `ResourceBundle.Control` to prevent fallback).
 
 ## Painters
 
@@ -73,7 +89,7 @@ rerolling the shop leaves the entry undiscovered. Locked entries show how to ear
 Older profiles keep all previous discoveries, the original five starters, all tools and
 earned rewards. To try the new progression in a separate save after building, run
 
-    mvn -q -pl painter-game exec:java -Dscratch4j.saveDataRoot="$HOME/.painter-new-profile"
+    mvn -q exec:java -Dscratch4j.saveDataRoot="$HOME/.painter-new-profile"
 
 ## Controls
 
@@ -226,12 +242,18 @@ These five items can each be bought once per run. Their cooldowns reset each wav
 | Studio Fan | Your paint within 100 pixels dries 30% faster while you move. | −8% range |
 | Spare Apron | The first hit that brings stress to 80% or higher relieves 20% of maximum stress. | −10% income |
 
-## Modules
+## Project layout
 
-| Module | What |
+The flat layout doubles as the Codebude project format (see above).
+
+| Path | What |
 |---|---|
-| `painter-core` | The rules as plain Java, no graphics: paint grid, colours, tools, items, waves, templates, shop, run. Unit-tested. |
-| `painter-game` | The Scratch for Java front end: stages, sprites, HUD, sound, the gallery. |
+| `src/painter/core/` | The rules as plain Java, no graphics: paint grid, colours, tools, items, waves, templates, shop, run. Unit-tested. |
+| `src/painter/game/` | The Scratch for Java front end: stages, sprites, HUD, sound, the gallery. |
+| `src/painter/lang/` | The English and German texts (`.properties`). |
+| `assets/` | Pictures, sounds, music, fonts — referenced as `assets/…` in the code. |
+| `test/painter/` | Unit tests, mirroring the source packages. |
+| `tools/release.sh` | Packs `src/painter/` + `assets/` into a Codebude-importable zip. |
 
 ## Assets
 

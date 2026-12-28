@@ -2,6 +2,34 @@
 
 Guidance for coding agents working on Painter. Read README.md first for the game itself.
 
+## Project layout
+
+The flat layout is also the [Codebude](https://github.com/openpatch/codebude) project format:
+
+- `src/painter/core/` — the rules as plain Java, no graphics. Unit-tested in `test/painter/core/`.
+- `src/painter/game/` — the Scratch for Java front end: stages, sprites, HUD, sound, the gallery.
+- `src/painter/lang/` — the English and German texts (`.properties`).
+- `assets/` — pictures, sounds, music, fonts, referenced as `assets/…` in the code.
+- `test/painter/` — unit tests, mirroring the source packages.
+- `tools/release.sh` — packs `src/painter/` + `assets/` into `dist/painter-codebude-<version>.zip`,
+  importable into Codebude at https://codebude.openpatch.org/.
+
+## Codebude compatibility
+
+The game also runs in Codebude's browser runtime (Jaja: Java compiled to JavaScript). Three
+desktop APIs do not exist there; the code works around them, and new code must too:
+
+- **No static `Window.useFullScreen()`** — use `window.setFullScreen(true)` after creating the
+  window (in `Main`).
+- **No `Thread.join()`** — threads run by taking turns. Write files synchronously instead of on a
+  background thread (see how `ArenaStage.takePainting` saves the painting).
+- **No `ResourceBundle.Control`** — `Lang.load` asks for `Locale.ROOT` to get the base (English)
+  bundle without falling back to the system locale.
+
+Also: `Pixel.save()` in the browser downloads the PNG and caches it for the session; `SaveData`
+saves to the project's `saves/` folder; the AWT clipboard (`Clipboard.java`) works through
+Scratch's copy/paste handlers.
+
 ## The library
 
 The game is built on Scratch for Java, maintained by the same person, checked out at
@@ -46,7 +74,9 @@ working around it here. Then run `tools/use-local-scratch.sh` to use the change.
 
 ## Rules of thumb
 
-- Rules belong in `painter-core` with a test; the game only shows them.
+- Rules belong in `src/painter/core/` with a test in `test/painter/core/`; the game only shows them.
 - `PaintGrid` is the truth about the floor; `PaintLayer` only draws what the grid reports.
 - Format numbers with `Locale.ROOT` (the machine's locale is German).
 - New art: add it to the Codex brief (or a new brief), run Codex, then `python3 tools/build_assets.py`.
+- Keep the Codebude compatibility constraints in mind (see above): no static `useFullScreen`, no
+  `Thread.join`, no `ResourceBundle.Control`.

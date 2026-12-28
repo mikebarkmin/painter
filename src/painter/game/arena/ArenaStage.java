@@ -87,9 +87,8 @@ public final class ArenaStage extends Stage {
   /** At the end of a wave, while the drops left fly to the painter. */
   private boolean gathering;
   private double gatherTime;
-  /** The wave's painting, taken when it ends, and the thread writing its file meanwhile. */
+  /** The wave's painting, taken when it ends. */
   private Gallery.Painting painting;
-  private Thread saving;
   private boolean endingFell;
   private double endingScore, outro, outroX, outroY;
   /** Where the camera looks, before the shake: it follows the painter. */
@@ -735,7 +734,7 @@ public final class ArenaStage extends Stage {
         this.wave.target(), this.collected(), paid);
     Sfx.play(this, result.passed() && !fell ? "wave_won" : "wave_lost", 70);
     Session.profile.afterWave(this.run, result, this.hurt || fell);
-    // the picture is taken now, while everything stands still anyway, and written during the outro
+    // the picture is taken now, while everything stands still anyway
     this.painting = this.takePainting(score, result.frame());
     // the camera eases out to the whole floor (playOutro), then the painting goes to the gallery
     this.ending = result;
@@ -776,7 +775,7 @@ public final class ArenaStage extends Stage {
     }
   }
 
-  /** Takes the floor as a picture, without the sprites and the guide, and starts writing it to a file. */
+  /** Takes the floor as a picture, without the sprites and the guide, and writes it to a file. */
   private Gallery.Painting takePainting(double score, FrameTier frame) {
     // only for the picture, taken within this tick: the screen never shows the floor bare
     List<Sprite> hidden = new ArrayList<>();
@@ -809,26 +808,20 @@ public final class ArenaStage extends Stage {
         : Titles.title(Session.gallery.made() + 1, this.grid.dominant(), this.rnd);
     p.time = System.currentTimeMillis();
     Path file = Session.gallery.folder().resolve("run" + p.run + "-wave" + p.wave + "-" + p.time + ".png");
-    // writing the PNG takes a fifth of a second: not on the game thread, the outro would stutter
-    this.saving = new Thread(() -> {
-      try {
-        pixels.save(file.toString());
-        p.file = file.toAbsolutePath().toString();
-      } catch (IOException e) {
-        System.err.println("The painting could not be saved: " + e.getMessage());
-      }
-    }, "painting");
-    this.saving.start();
+    // Written here and not on a background thread: Codebude's browser runtime has no
+    // Thread.join, and in the browser Pixels.save downloads the PNG asynchronously anyway.
+    // The wave stands still while the picture is taken, so the short write is not seen.
+    try {
+      pixels.save(file.toString());
+      p.file = file.toAbsolutePath().toString();
+    } catch (IOException e) {
+      System.err.println("The painting could not be saved: " + e.getMessage());
+    }
     return p;
   }
 
-  /** Waits for the painting's file (written by the time the outro ends) and puts it in the gallery. */
+  /** Puts the painting in the gallery once the outro has played. */
   private Gallery.Painting hangPainting() {
-    try {
-      this.saving.join();
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-    }
     if (this.painting.file != null) {
       Session.gallery.add(this.painting);
     }

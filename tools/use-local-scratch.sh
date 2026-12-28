@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds Scratch for Java from a local checkout and installs its fat jar as
-# local.scratch4j:scratch-all:dev, which painter-game depends on.
+# local.scratch4j:scratch-all:dev, which painter depends on.
 # Never touches the real org.openpatch artifacts in ~/.m2.
 set -euo pipefail
 LIB="${SCRATCH4J_DIR:-$HOME/Sources/openpatch/scratch-for-java}"

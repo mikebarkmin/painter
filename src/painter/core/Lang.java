@@ -61,8 +61,10 @@ public final class Lang {
   }
 
   private static ResourceBundle load(Locale l) {
-    // English is the base bundle: a German system must not fall back to the machine's locale
-    return ResourceBundle.getBundle("painter.lang.painter", l, ResourceBundle.Control.getNoFallbackControl(
-        ResourceBundle.Control.FORMAT_PROPERTIES));
+    // English is the base bundle (painter.properties, no suffix): ask for Locale.ROOT so the
+    // runtime does not fall back to the system's locale and pick German on a German machine.
+    // Codebude's browser runtime has no ResourceBundle.Control to prevent that fallback.
+    Locale wanted = l.getLanguage().equals("de") ? Locale.GERMAN : Locale.ROOT;
+    return ResourceBundle.getBundle("painter.lang.painter", wanted);
   }
 }

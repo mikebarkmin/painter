@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the game's pictures in painter-game/src/main/resources/assets.
+"""Builds the game's pictures in assets/.
 
 - Pictures from Codex (art/generated) are scaled to the size the game shows them at. Where the
   background is not transparent, it is cut away by a flood fill from the edges.
@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 GEN = ROOT / "art" / "generated"
-OUT = ROOT / "painter-game" / "src" / "main" / "resources" / "assets"
+OUT = ROOT / "assets"
 
 INK = (30, 26, 46, 255)
 # image pixels per logical pixel of sprites and UI pieces

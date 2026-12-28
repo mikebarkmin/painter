@@ -21,9 +21,9 @@ All API names below are proposals.
 | 5 | ~~Public headless test driver~~ done: `HeadlessGame` (desktop only) | Painter imports internal game and input classes in tests. A driver could also test Boneyard's click and drop behaviour. |
 | 6 | ~~Inline text field and customizable widgets~~ done: ui `TextField`, `Widget.setPanel`/`setFont`/`setTextSize`, `Slider.whenChangeFinished`, `Drawing.imageNineSlice` | Both games implement seed entry and custom buttons. Painter also edits titles and needs a slider release callback. |
 | 7 | ~~Sprite and text groups~~ done: `Group`, `Stage.add(Group)` | Painter's buttons, sliders and frames and Boneyard's `UiButton` and `Overlay` coordinate several objects. Try a small group with relative positions, visibility and cleanup first. |
-| 8 | ~~Persistent pen primitives~~ dropped: pen down/move/up already respects erasing, opacity and resolution | [Marks](../painter-game/src/main/java/painter/game/arena/Marks.java) uses a zero-length line for dots. Add direct dot and line operations that respect erasing, opacity and pen resolution. |
-| 9 | ~~Brightness effect~~ done: `setBrightnessEffect`, used by `Body` | [Body](../painter-game/src/main/java/painter/game/arena/Body.java) needs a generated white costume per character. Full brightness should preserve the original alpha. |
-| 10 | ~~Dynamic costume lifetime~~ done: `addCostume(name, Pixels)`, image cache bounded to 24 M pixels, unused GPU textures deleted | [FramedPainting](../painter-game/src/main/java/painter/game/ui/FramedPainting.java) loads unique PNG paths into a static image cache. Measure retention over repeated runs and consider costumes from `Pixels` with a bounded lifetime. |
+| 8 | ~~Persistent pen primitives~~ dropped: pen down/move/up already respects erasing, opacity and resolution | [Marks](../src/painter/game/arena/Marks.java) uses a zero-length line for dots. Add direct dot and line operations that respect erasing, opacity and pen resolution. |
+| 9 | ~~Brightness effect~~ done: `setBrightnessEffect`, used by `Body` | [Body](../src/painter/game/arena/Body.java) needs a generated white costume per character. Full brightness should preserve the original alpha. |
+| 10 | ~~Dynamic costume lifetime~~ done: `addCostume(name, Pixels)`, image cache bounded to 24 M pixels, unused GPU textures deleted | [FramedPainting](../src/painter/game/ui/FramedPainting.java) loads unique PNG paths into a static image cache. Measure retention over repeated runs and consider costumes from `Pixels` with a bounded lifetime. |
 
 ### Measure what the renderer draws
 
@@ -39,9 +39,9 @@ before constructing a label. Include content and box dimensions, line count,
 line advance and first-line position. Use the renderer's font selection, fallback
 glyphs, wrapping and pixel rounding. Test English and German strings, explicit
 newlines and a wrapped tooltip at the screen edge. In Painter, replace length
-thresholds in [ShopStage](../painter-game/src/main/java/painter/game/screens/ShopStage.java),
-[ToolTip](../painter-game/src/main/java/painter/game/screens/ToolTip.java) and
-[TitleField](../painter-game/src/main/java/painter/game/ui/TitleField.java).
+thresholds in [ShopStage](../src/painter/game/screens/ShopStage.java),
+[ToolTip](../src/painter/game/screens/ToolTip.java) and
+[TitleField](../src/painter/game/ui/TitleField.java).
 
 ### Pass the triggering button to the selected sprite
 
@@ -60,28 +60,28 @@ public void whenReleased(MouseCode button) { whenReleased(); }
 
 Test overlapping sprites, a right click while left is held, release outside the
 sprite and a legacy override firing once. Remove Boneyard's global button state.
-Let Painter choose which presses activate [Button](../painter-game/src/main/java/painter/game/ui/Button.java)
-and [StarToggle](../painter-game/src/main/java/painter/game/ui/StarToggle.java).
+Let Painter choose which presses activate [Button](../src/painter/game/ui/Button.java)
+and [StarToggle](../src/painter/game/ui/StarToggle.java).
 
 ### Capture the right picture
 
 Boneyard's tour needs the displayed frame including menus. The checkout already
 provides `Stage.saveScreenshot(path, done)`. Painter's
-[takePainting](../painter-game/src/main/java/painter/game/arena/ArenaStage.java#L780)
+[takePainting](../src/painter/game/arena/ArenaStage.java#L780)
 needs the entire 1152 × 648 floor, backdrop and selected canvases, independent
 of the live camera. `Pixels.of(stage)` uses the camera and includes world sprites.
 
 Provide a snapshot of a selected canvas and a way to composite selected canvases
 with the backdrop at a chosen output size. Verify the camera, sprite visibility
 and guide remain unchanged. Allow separate canvases within a layer so
-[Outlines](../painter-game/src/main/java/painter/game/arena/Outlines.java)
+[Outlines](../src/painter/game/arena/Outlines.java)
 can draw ink once above the editable paint and below the temporary hints.
 Keep paint ownership and scoring in `PaintGrid`.
 
 ### Drive a game without a window
 
-[HeadlessPreview](../painter-game/src/test/java/painter/game/HeadlessPreview.java)
-and [VarnishTest](../painter-game/src/test/java/painter/game/arena/VarnishTest.java)
+[HeadlessPreview](../test/painter/game/HeadlessPreview.java)
+and [VarnishTest](../test/painter/game/arena/VarnishTest.java)
 use unexported classes. Expose stage setup, tick stepping, key and mouse events,
 and snapshots. Document centred, y-up stage coordinates. Boneyard's rules-only
 bot should stay independent of the graphics library.

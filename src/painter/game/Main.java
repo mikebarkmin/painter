@@ -13,7 +13,7 @@ import painter.game.screens.TitleStage;
 /**
  * Starts Painter: a 960 x 540 window showing the title.
  *
- * <p>Run it with {@code mvn -q install && mvn -q -pl painter-game exec:java}. With
+ * <p>Run it with {@code mvn -q install && mvn -q exec:java}. With
  * {@code -Dexec.args="--debug"}: F2 ends the wave, F3 paints the floor, F4 scatters drops, F5 defeats the boss; add {@code --wave 5} (and {@code --tools airbrush,quill}) to
  * start a run at wave 5.
  */
@@ -79,9 +79,6 @@ public final class Main {
     Text.useFont(Look.FONT);
     // the floor is painted with pens: two pixels per stage pixel keep it sharp on a 1080p screen
     Window.usePenResolution(2);
-    if (Session.settings.fullScreen()) {
-      Window.useFullScreen();
-    }
     Window window = new Window(WIDTH, HEIGHT) {
       @Override
       public void whenExits() {
@@ -90,6 +87,11 @@ public final class Main {
         Session.settings.save();
       }
     };
+    // setFullScreen (the instance method) works on the desktop and in Codebude; the static
+    // Window.useFullScreen() does not exist in Codebude's browser runtime
+    if (Session.settings.fullScreen()) {
+      window.setFullScreen(true);
+    }
     Session.settings.apply(window);
     Session.settings.applyLanguage();
     int wave = waveArgument(args);

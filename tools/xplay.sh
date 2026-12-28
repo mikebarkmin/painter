@@ -13,7 +13,7 @@ case "${1:-}" in
     sleep 1
     mvn -q install -DskipTests
     XDG_SESSION_TYPE=x11 WAYLAND_DISPLAY= MAVEN_OPTS="--enable-native-access=ALL-UNNAMED -Dscratch4j.platform=x11 -Dscratch4j.saveDataRoot=${PAINTER_SAVES:-/tmp/painter-saves}" \
-      setsid mvn -q -pl painter-game exec:java -Dexec.args="$*" > /tmp/painter-game.log 2>&1 &
+      setsid mvn -q exec:java -Dexec.args="$*" > /tmp/painter-game.log 2>&1 &
     echo $! > /tmp/painter-game.pid
     ;;
   shot)

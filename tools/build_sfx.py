@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthesizes Painter's sound effects into painter-game/src/main/resources/assets/sfx/.
+"""Synthesizes Painter's sound effects into assets/sfx/.
 
 Every sound is made here from sine partials and filtered noise, so they are our own (no licence
 questions). Sounds heard many times a wave come in variants (name_0, name_1, ...) that differ a
@@ -16,7 +16,7 @@ import numpy as np
 from scipy.signal import butter, lfilter
 
 RATE = 44100
-OUT = os.path.join(os.path.dirname(__file__), "..", "painter-game", "src", "main", "resources", "assets", "sfx")
+OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "sfx")
 RNG = np.random.default_rng(11)
 
 

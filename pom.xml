@@ -5,59 +5,74 @@
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>painter</groupId>
-  <artifactId>painter-parent</artifactId>
+  <artifactId>painter</artifactId>
   <version>0.1.0-SNAPSHOT</version>
-  <packaging>pom</packaging>
-  <name>Painter (parent)</name>
-  <description>A roguelite about painting an arena, built with Scratch for Java.</description>
-
-  <modules>
-    <module>painter-core</module>
-    <module>painter-game</module>
-  </modules>
+  <packaging>jar</packaging>
+  <name>Painter</name>
+  <description>A roguelite about painting an arena, built with Scratch for Java.
+    The flat layout (src/painter/, assets/) is also the Codebude project format;
+    tools/release.sh packs it as a zip for import.</description>
 
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <junit.version>5.11.4</junit.version>
+    <main.class>painter.game.Main</main.class>
   </properties>
 
-  <dependencyManagement>
-    <dependencies>
-      <dependency>
-        <groupId>painter</groupId>
-        <artifactId>painter-core</artifactId>
-        <version>${project.version}</version>
-      </dependency>
-      <!-- Scratch for Java built from a local checkout: tools/use-local-scratch.sh -->
-      <dependency>
-        <groupId>local.scratch4j</groupId>
-        <artifactId>scratch-all</artifactId>
-        <version>dev</version>
-      </dependency>
-      <dependency>
-        <groupId>org.junit.jupiter</groupId>
-        <artifactId>junit-jupiter</artifactId>
-        <version>${junit.version}</version>
-        <scope>test</scope>
-      </dependency>
-    </dependencies>
-  </dependencyManagement>
+  <dependencies>
+    <!-- Scratch for Java built from a local checkout: tools/use-local-scratch.sh -->
+    <dependency>
+      <groupId>local.scratch4j</groupId>
+      <artifactId>scratch-all</artifactId>
+      <version>dev</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
 
   <build>
-    <pluginManagement>
-      <plugins>
-        <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.2.5</version>
-        </plugin>
-        <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-compiler-plugin</artifactId>
-          <version>3.13.0</version>
-        </plugin>
-      </plugins>
-    </pluginManagement>
+    <!-- Flat layout: sources in src/, tests in test/, assets at the root.
+         The same files form the Codebude project (tools/release.sh). -->
+    <sourceDirectory>src</sourceDirectory>
+    <testSourceDirectory>test</testSourceDirectory>
+    <resources>
+      <resource>
+        <directory>src</directory>
+        <includes>
+          <include>**/*.properties</include>
+        </includes>
+      </resource>
+      <resource>
+        <directory>.</directory>
+        <includes>
+          <include>assets/**</include>
+        </includes>
+      </resource>
+    </resources>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <mainClass>${main.class}</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
   </build>
 </project>
