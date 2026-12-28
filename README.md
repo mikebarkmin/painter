@@ -267,7 +267,7 @@ Fonts: Patrick Hand and Lilita One, both under the SIL Open Font License (`asset
 
 ## License
 
-GPL-2.0-only. See [LICENSE](LICENSE).
+GPL-3.0-only. See [LICENSE](LICENSE).
 
 Built on [Scratch for Java](https://github.com/openpatch/scratch-for-java) (MIT).
 

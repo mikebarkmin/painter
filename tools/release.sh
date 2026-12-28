@@ -51,7 +51,7 @@ Run it: open `painter/game/Main.java` and press Run. The entry point is
 Saves (gallery, profile, settings) go to the project's `saves/` folder.
 Paintings are downloaded as PNG files when a wave ends.
 
-License: GPL-2.0-only. See LICENSE.
+License: GPL-3.0-only. See LICENSE.
 Created with Claude Opus 5.5, Mistral 5 Flash and Codex Astra 6.3.
 EOF
 

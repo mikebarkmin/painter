@@ -14,8 +14,8 @@
     tools/release.sh packs it as a zip for import.</description>
   <licenses>
     <license>
-      <name>GNU General Public License, Version 2</name>
-      <url>https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt</url>
+      <name>GNU General Public License, Version 3</name>
+      <url>https://www.gnu.org/licenses/gpl-3.0.txt</url>
     </license>
   </licenses>
 
