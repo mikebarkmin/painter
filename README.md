@@ -1,5 +1,7 @@
 # Painter
 
+![Painter title screen](docs/cover.png)
+
 A roguelite about painting an arena. You play a small painter whose tools (spray cans, paint
 balloons, rollers, brushes, pipettes) paint wherever the mouse points while you hold the button. Cover
 enough of the floor before the wave ends, while living mops wipe your wet paint away and graffiti
@@ -9,6 +11,14 @@ its paintings. Every fifth wave a boss makes you copy a masterpiece.
 
 Built with [Scratch for Java](https://github.com/openpatch/scratch-for-java). The design is in
 [GAME_DESIGN.md](GAME_DESIGN.md).
+
+## Screenshots
+
+| Title | Character select | Gameplay |
+|---|---|---|
+| ![Title](docs/cover.png) | ![Character select](docs/character-select.png) | ![Gameplay](docs/gameplay.png) |
+
+More screenshots from the Codebude browser version: [`docs/codebude-demo/`](docs/codebude-demo/).
 
 ## Build and run
 
