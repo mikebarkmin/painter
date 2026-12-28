@@ -16,7 +16,7 @@ The flat layout is also the [Codebude](https://github.com/openpatch/codebude) pr
 
 ## Codebude compatibility
 
-The game also runs in Codebude's browser runtime (Jaja: Java compiled to JavaScript). Three
+The game also runs in Codebude's browser runtime (Jaja: Java compiled to JavaScript). These
 desktop APIs do not exist there; the code works around them, and new code must too:
 
 - **No static `Window.useFullScreen()`** — use `window.setFullScreen(true)` after creating the
@@ -25,10 +25,19 @@ desktop APIs do not exist there; the code works around them, and new code must t
   background thread (see how `ArenaStage.takePainting` saves the painting).
 - **No `ResourceBundle.Control`** — `Lang.load` asks for `Locale.ROOT` to get the base (English)
   bundle without falling back to the system locale.
+- **No `java.util.BitSet`** — use `painter.game.Bits` (a `boolean[]`-backed set with `set`,
+  `get`, `clear`, `isEmpty`, `nextSetBit`).
+- **No `java.time.Instant`/`ZoneId`/`DateTimeFormatter`** — `GalleryStage.formatDate` computes
+  the civil date from epoch days (Hinnant's algorithm) with hardcoded month names.
+- **No `Math.floorDiv(long, long)`** — only the `int` version exists; for positive values,
+  `/` and `%` match `floorDiv`/`floorMod`.
+- **No `Collections.unmodifiableMap`** — `unmodifiableList`/`Set`/`Collection` exist, but not
+  the map variant; pass local maps directly.
+- **No `Arrays.copyOf(boolean[], int)`** — only `int`/`double`/`byte`/`float` array copies exist.
 
 Also: `Pixel.save()` in the browser downloads the PNG and caches it for the session; `SaveData`
 saves to the project's `saves/` folder; the AWT clipboard (`Clipboard.java`) works through
-Scratch's copy/paste handlers.
+Scratch's copy/paste handlers; `java.time.LocalDate` exists but has no `ofEpochMilli` factory.
 
 ## The library
 
